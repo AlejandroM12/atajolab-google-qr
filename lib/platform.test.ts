@@ -279,8 +279,8 @@ import { createHash } from "node:crypto";
 // --- SEO helpers ----------------------------------------------------------------------
 {
   assert.equal(siteUrl({ APP_URL: "https://qr.example.com/" }).href, "https://qr.example.com/");
-  assert.equal(siteUrl({ APP_URL: "javascript:alert(1)" }).href, "https://qr.atajolab.dev/");
-  assert.equal(siteUrl({}).href, "https://qr.atajolab.dev/");
+  assert.equal(siteUrl({ APP_URL: "javascript:alert(1)" }).href, "https://qr.atajolab.com.ar/");
+  assert.equal(siteUrl({}).href, "https://qr.atajolab.com.ar/");
   assert.equal(PUBLIC_PATHS.some((path) => path.startsWith("/pedido") || path.startsWith("/acceso")), false);
   const data = jsonLd(homeStructuredData(new URL("https://qr.example.com"), { salesOpen: true }));
   assert.equal(data.includes("</script>"), false);

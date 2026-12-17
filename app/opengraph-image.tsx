@@ -6,7 +6,7 @@ export const alt = "AtajoLab QR: códigos QR con diseño listo para usar";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Official AtajoLab logo, shared with atajolab.dev.
+// Official AtajoLab logo, shared with atajolab.com.ar.
 const logoSrc = `data:image/svg+xml;base64,${await readFile(join(process.cwd(), "public/brand/atajolab-logo.svg"), "base64")}`;
 
 /** Static share card, generated at build time. */

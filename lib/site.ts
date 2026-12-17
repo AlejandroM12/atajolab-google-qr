@@ -1,7 +1,7 @@
 import { PIECE_CURRENCY, PIECE_PRICE_ARS } from "@/lib/pricing";
 
 /** Production domain (README). APP_URL overrides it in every environment. */
-const DEFAULT_SITE_URL = "https://qr.atajolab.dev";
+const DEFAULT_SITE_URL = "https://qr.atajolab.com.ar";
 
 export const SITE_NAME = "AtajoLab QR";
 export const BRAND_NAME = "AtajoLab";
