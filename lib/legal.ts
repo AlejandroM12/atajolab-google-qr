@@ -36,7 +36,7 @@ export const legal = {
    */
   publicLocation: "Formosa, Formosa, Argentina",
   /** Mailbox that receives support and revocation requests. Must be monitored. Confirmed by the owner. */
-  supportEmail: "atajolab.tools@gmail.com",
+  supportEmail: "contacto@atajolab.com.ar",
   /** Optional extra channel, e.g. WhatsApp. Leave empty to hide it. */
   supportPhone: "",
   /** Business hours for replies. Confirmed by the owner. */
