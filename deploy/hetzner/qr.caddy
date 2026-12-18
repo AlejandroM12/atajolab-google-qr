@@ -5,7 +5,7 @@
 # Por eso la app usa RATE_LIMIT_TRUST_PROXY=xff con RATE_LIMIT_PROXY_HOPS=1.
 # Si el dominio pasara a estar detrás del proxy de Cloudflare, esto vería la IP de Cloudflare:
 # habría que confiar en sus rangos (ver docs/hetzner.md).
-qr.atajolab.dev {
+qr.atajolab.com.ar {
 	encode zstd gzip
 	reverse_proxy atajolab-qr:3000 {
 		header_up X-Forwarded-For {remote_host}

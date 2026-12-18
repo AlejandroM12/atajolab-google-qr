@@ -8,7 +8,7 @@ Estado verificado al preparar esta guía:
 | --- | --- |
 | `develop` incluye PR #12–#20 | `ca4bb4f` |
 | Neon Primary: 3 migraciones históricas OK, 4 Studio **pendientes** | Confirmado por operador |
-| Producción `https://qr.atajolab.dev` aún sirve código **pre-Studio** | `/studio`, `/api/mail/dispatch`, `/api/studio/*` → **404** |
+| Producción `https://qr.atajolab.com.ar` aún sirve código **pre-Studio** | `/studio`, `/api/mail/dispatch`, `/api/studio/*` → **404** |
 | Render documentado sobre rama `main` | `main` está **19 commits detrás** de `develop` |
 | Este entorno de agente **no** tiene `DATABASE_URL` Neon ni API Render/Neon | Solo Postgres local |
 
@@ -103,7 +103,7 @@ En Render → Environment:
 
 | Key | Valor |
 | --- | --- |
-| `APP_URL` | `https://qr.atajolab.dev` |
+| `APP_URL` | `https://qr.atajolab.com.ar` |
 | `DATABASE_URL` | Neon Primary directo + `sslmode=require` |
 | `ORDER_ACCESS_SECRET` | desde el archivo ONCE |
 | `MAIL_DISPATCH_SECRET` | desde el archivo ONCE |
@@ -145,8 +145,8 @@ No subir de plan Free sin autorización. Anotar: Free suspende ~15 min → crons
 
 | Job | Schedule | Request |
 | --- | --- | --- |
-| Mail dispatch | cada **5** min | `POST https://qr.atajolab.dev/api/mail/dispatch` Header `Authorization: Bearer $MAIL_DISPATCH_SECRET` |
-| Asset cleanup | cada **1** h | `POST https://qr.atajolab.dev/api/studio/assets/cleanup` Header `Authorization: Bearer $STUDIO_CLEANUP_SECRET` |
+| Mail dispatch | cada **5** min | `POST https://qr.atajolab.com.ar/api/mail/dispatch` Header `Authorization: Bearer $MAIL_DISPATCH_SECRET` |
+| Asset cleanup | cada **1** h | `POST https://qr.atajolab.com.ar/api/studio/assets/cleanup` Header `Authorization: Bearer $STUDIO_CLEANUP_SECRET` |
 
 Probar:
 
@@ -164,7 +164,7 @@ GET  /                  → 200
 GET  /crear             → 200 (v7)
 GET  /studio            → 200 (editor)
 GET  /recuperar         → 200
-POST /api/studio/draft  Origin https://qr.atajolab.dev → 200 + Set-Cookie draft
+POST /api/studio/draft  Origin https://qr.atajolab.com.ar → 200 + Set-Cookie draft
 POST /api/mail/dispatch sin auth → 401
 POST /api/studio/assets/cleanup sin auth → 401
 POST /api/orders body v8 → rechazado por flag (403/disabled), no crea cobro

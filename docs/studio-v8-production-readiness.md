@@ -4,7 +4,7 @@ Documento de auditoría de infraestructura para habilitar comercialmente AtajoLa
 **No habilita checkout, no aplica migraciones de producción, no configura secrets ni cron.**
 
 Rama de trabajo: `studio/production-readiness-v8` (desde `develop` con PR #19 mergeado: `ba4ce7a`).  
-Destino de producción documentado: `https://qr.atajolab.dev` (Render + Neon + Cloudflare DNS + Resend + Mercado Pago).
+Destino de producción documentado: `https://qr.atajolab.com.ar` (Render + Neon + Cloudflare DNS + Resend + Mercado Pago).
 
 ### F1.1 (código + docs)
 
@@ -21,7 +21,7 @@ Destino de producción documentado: `https://qr.atajolab.dev` (Render + Neon + C
 Cliente (navegador)
   │  HTTPS
   ▼
-Cloudflare (CNAME qr.atajolab.dev → Render)
+Cloudflare (CNAME qr.atajolab.com.ar → Render)
   │  (IP headers solo confiables si RATE_LIMIT_TRUST_PROXY=cloudflare
   │   y el origen está cerrado a Cloudflare — ver §4)
   ▼
@@ -65,7 +65,7 @@ Render Web Service (Next.js 16 / Node 22, plan Free documentado)
 
 - Render Free: 0,1 CPU / 512 MB, **suspende tras ~15 min sin tráfico**, cold start ~1 min.
 - Neon: `DATABASE_URL` con host **directo** y `sslmode=require` (no hay `DIRECT_URL` en Prisma).
-- Cloudflare: DNS + TLS en dominio; correo en `mail.atajolab.dev`.
+- Cloudflare: DNS + TLS en dominio; correo en `atajolab.com.ar`.
 
 ---
 
@@ -76,7 +76,7 @@ Render Web Service (Next.js 16 / Node 22, plan Free documentado)
 - [ ] Backup lógico de Neon.
 - [ ] `pnpm exec prisma migrate deploy` + verificación §3.3.
 - [ ] Deploy del build (`generate` + `build`); rama según proceso (README cita `main` históricamente).
-- [ ] `APP_URL=https://qr.atajolab.dev`
+- [ ] `APP_URL=https://qr.atajolab.com.ar`
 - [ ] `DATABASE_URL` Neon directa + SSL
 - [ ] `ORDER_ACCESS_SECRET` ≥32
 - [ ] `MAIL_DISPATCH_SECRET` ≥16 + cron dispatch (§5)
@@ -111,7 +111,7 @@ Render Web Service (Next.js 16 / Node 22, plan Free documentado)
 | `MERCADOPAGO_ENV` | obligatoria cobro | no | sí (prod) | sí | `production` |
 | `MERCADOPAGO_ACCESS_TOKEN` | obligatoria cobro | sí | sí | sí | `APP_USR-` pestaña Producción |
 | `MERCADOPAGO_WEBHOOK_SECRET` | obligatoria cobro | sí | sí | sí | Firma webhook |
-| `MERCADOPAGO_NOTIFICATION_URL` | obligatoria cobro | no | sí | sí | `https://qr.atajolab.dev/api/payments/mercadopago` |
+| `MERCADOPAGO_NOTIFICATION_URL` | obligatoria cobro | no | sí | sí | `https://qr.atajolab.com.ar/api/payments/mercadopago` |
 | `EMAIL_PROVIDER` | obligatoria mail | no | sí | sí | `resend` |
 | `RESEND_API_KEY` | obligatoria mail | sí | sí | sí | Prefijo `re_` |
 | `EMAIL_FROM` | obligatoria mail | no* | sí | sí | Dominio verificado (*no es secreto pero es sensible) |
@@ -296,7 +296,7 @@ Opciones sin Redis:
 
 ## 7. Smoke tests (sin compra Studio real)
 
-Ejecutar contra `https://qr.atajolab.dev` tras deploy+migrate, **con checkout off**:
+Ejecutar contra `https://qr.atajolab.com.ar` tras deploy+migrate, **con checkout off**:
 
 1. `GET /` y `/crear` → 200; editor carga. `GET /studio` → redirect a `/crear`.
 2. `POST /api/orders` body v8 → **403/flag off** (no crea pedido Studio).

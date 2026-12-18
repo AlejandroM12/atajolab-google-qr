@@ -5,7 +5,7 @@ Producción corre en el VPS de AtajoLab (Hetzner CX23: 2 vCPU, 3,8 GB de RAM, 38
 ```
 Internet ─▶ agendia-caddy-1 (80/443, HTTPS automático)
               ├─ agendia / presupuestos (otros proyectos, sin cambios)
-              └─ qr.atajolab.dev ─▶ atajolab-qr:3000  (esta app)
+              └─ qr.atajolab.com.ar ─▶ atajolab-qr:3000  (esta app)
                                       └─▶ Neon (PostgreSQL, sin migrar)
 ```
 
@@ -42,9 +42,9 @@ Si algún día el dominio pasa por el proxy de Cloudflare (nube naranja), Caddy 
 ## Cambio de tráfico (Render → Hetzner)
 
 1. Cargar en `/opt/atajolab/apps/atajolab-qr/.env` las credenciales **de producción** de Mercado Pago (`MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`, `MERCADOPAGO_ENV=production`) y comprobar que `ORDER_ACCESS_SECRET`, `RESEND_API_KEY` y `MAIL_DISPATCH_SECRET` sean los de Render. `cutover.sh` se niega a seguir si `MERCADOPAGO_ENV` no es `production`.
-2. `deploy/hetzner/cutover.sh --prepare` (hace todo menos esperar el DNS) y después `cutover.sh` sin argumento. Corre en tu PC o directamente en el VPS: pasa `APP_URL` a `https://qr.atajolab.dev`, abre la venta, publica el sitio en Caddy, instala el cron y espera el DNS.
-3. En Cloudflare (zona `atajolab.dev`) reemplazar `qr CNAME atajolab-google-qr.onrender.com` por `qr A 167.233.65.236` (solo DNS). Caddy emite el certificado de Let's Encrypt en cuanto el dominio resuelve al VPS.
-4. Probar el webhook: en Mercado Pago > Tus integraciones > Notificaciones > "Simular notificación" apuntando a `https://qr.atajolab.dev/api/payments/mercadopago`; debe responder 200 (con una firma que no coincida respondería 401). Mirar `docker logs atajolab-qr`.
+2. `deploy/hetzner/cutover.sh --prepare` (hace todo menos esperar el DNS) y después `cutover.sh` sin argumento. Corre en tu PC o directamente en el VPS: pasa `APP_URL` a `https://qr.atajolab.com.ar`, abre la venta, publica el sitio en Caddy, instala el cron y espera el DNS.
+3. En Cloudflare (zona `atajolab.com.ar`) reemplazar `qr CNAME atajolab-google-qr.onrender.com` por `qr A 167.233.65.236` (solo DNS). Caddy emite el certificado de Let's Encrypt en cuanto el dominio resuelve al VPS.
+4. Probar el webhook: en Mercado Pago > Tus integraciones > Notificaciones > "Simular notificación" apuntando a `https://qr.atajolab.com.ar/api/payments/mercadopago`; debe responder 200 (con una firma que no coincida respondería 401). Mirar `docker logs atajolab-qr`.
 
 ## Rollback
 
@@ -54,7 +54,7 @@ Si algún día el dominio pasa por el proxy de Cloudflare (nube naranja), Caddy 
 
 ## Tareas programadas y duplicados
 
-`cron.sh` usa `flock` (no se pisa consigo mismo) y los endpoints reclaman cada notificación de forma atómica, así que una ejecución repetida es inofensiva. Render no tiene tareas propias de la app: todo es disparado por HTTP, y una vez cambiado el DNS esas llamadas llegan al VPS. Si existiera un cron externo apuntando a `qr.atajolab.dev`, seguirá funcionando sin cambios.
+`cron.sh` usa `flock` (no se pisa consigo mismo) y los endpoints reclaman cada notificación de forma atómica, así que una ejecución repetida es inofensiva. Render no tiene tareas propias de la app: todo es disparado por HTTP, y una vez cambiado el DNS esas llamadas llegan al VPS. Si existiera un cron externo apuntando a `qr.atajolab.com.ar`, seguirá funcionando sin cambios.
 
 ## Monitoreo
 
@@ -63,7 +63,7 @@ ssh deploy@167.233.65.236
 docker stats --no-stream            # CPU y RAM por contenedor
 docker inspect -f '{{.State.Health.Status}} reinicios={{.RestartCount}}' atajolab-qr
 tail -f /opt/atajolab/apps/atajolab-qr/logs/cron.log
-curl -s -H "authorization: Bearer $MAIL_DISPATCH_SECRET" https://qr.atajolab.dev/api/health   # estado de operador
+curl -s -H "authorization: Bearer $MAIL_DISPATCH_SECRET" https://qr.atajolab.com.ar/api/health   # estado de operador
 ```
 
 ## Render en espera
@@ -87,4 +87,4 @@ Para devolver el servicio a Render basta definir `RENDER_ACTIVE=true` en su ento
 
 ## Monitoreo y espacio
 
-Hoy: healthcheck de Docker, `cron.sh watch` y los logs. No hay alertas externas: conviene un monitor de uptime sobre `https://qr.atajolab.dev/api/health` (503 si falla la base) y definir `ALERT_WEBHOOK_URL`. El VPS no tiene swap y quedan ~2 GB de RAM libres: conviene 2 GB de swap. Las imágenes viejas ocupan espacio (`docker image prune` de las `atajolab-qr:*` anteriores a las dos últimas).
+Hoy: healthcheck de Docker, `cron.sh watch` y los logs. No hay alertas externas: conviene un monitor de uptime sobre `https://qr.atajolab.com.ar/api/health` (503 si falla la base) y definir `ALERT_WEBHOOK_URL`. El VPS no tiene swap y quedan ~2 GB de RAM libres: conviene 2 GB de swap. Las imágenes viejas ocupan espacio (`docker image prune` de las `atajolab-qr:*` anteriores a las dos últimas).
