@@ -1,0 +1,62 @@
+name: Uptime
+
+# Monitoreo externo (fuera del VPS) de todas las aplicaciones. Si una cae abre un issue con la etiqueta `uptime`
+# (GitHub avisa por correo) y lo cierra solo cuando vuelve. Los workflows programados corren solo desde la rama
+# principal y GitHub los desactiva tras 60 días sin actividad en el repo: el cron de abajo también se puede lanzar a mano.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probar cada aplicación
+        id: probe
+        run: |
+          failed=""
+          while read -r name url; do
+            ok=0
+            for try in 1 2 3; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url" || true)
+              case "$code" in 2*|3*) ok=1; break;; esac
+              sleep 10
+            done
+            echo "$name $url -> $code"
+            [ "$ok" = 1 ] || failed="$failed$name($code) "
+          done <<'LIST'
+          agendia https://agendia.atajolab.com.ar/
+          qr https://qr.atajolab.com.ar/api/health
+          alquileres https://alquileres.atajolab.com.ar/
+          audit https://audit.atajolab.com.ar/
+          costos https://costos.atajolab.com.ar/
+          presupuestos https://presupuestos.atajolab.com.ar/
+          propuestas https://propuestas.atajolab.com.ar/
+          demos https://demos.atajolab.com.ar/
+          LIST
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+      - name: Abrir o cerrar el issue de caída
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ steps.probe.outputs.failed }}
+        run: |
+          gh label create uptime --color B60205 --description "Caída detectada por el monitor" 2>/dev/null || true
+          open=$(gh issue list --label uptime --state open --json number --jq '.[0].number // empty')
+          if [ -n "$FAILED" ]; then
+            body="Sin respuesta correcta: $FAILED ($(date -u +%FT%TZ)). Ver docs/hetzner.md (\"Si Hetzner falla\")."
+            if [ -z "$open" ]; then gh issue create --label uptime --title "Caída: $FAILED" --body "$body"
+            else gh issue comment "$open" --body "$body"; fi
+            exit 1
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Todas las aplicaciones responden de nuevo ($(date -u +%FT%TZ))."
+          fi
