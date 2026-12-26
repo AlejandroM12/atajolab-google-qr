@@ -12,7 +12,7 @@ case "${1:-}" in
   app)
     prev=$("${SSH[@]}" "cat $DIR/.previous 2>/dev/null || true")
     [ -n "$prev" ] || { echo "!! no hay imagen anterior registrada"; exit 1; }
-    "${SSH[@]}" "cd $DIR && TAG=$prev docker compose up -d --no-build --force-recreate app && echo '$prev' > .current"
+    "${SSH[@]}" "cd $DIR && TAG=$prev docker compose up -d --no-build --force-recreate atajolab-qr && echo '$prev' > .current"
     echo ">> app en $prev";;
   render)
     "${SSH[@]}" "crontab -l 2>/dev/null | grep -v 'atajolab-qr/cron.sh' | crontab - ; echo 'tareas del VPS apagadas'"

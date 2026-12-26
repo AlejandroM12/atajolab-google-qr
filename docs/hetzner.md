@@ -79,12 +79,19 @@ Para devolver el servicio a Render basta definir `RENDER_ACTIVE=true` en su ento
 3. **VPS perdido o inalcanzable por más de ~15 min:** servicio en Render: definir `RENDER_ACTIVE=true` en Render, esperar el redeploy, y cambiar el DNS `qr` a `CNAME atajolab-google-qr.onrender.com`. La base (Neon) es la misma, no hay nada que reconciliar. Mantener en Render las variables vigentes (credenciales de Mercado Pago, Resend, secretos): si se rotan en el VPS, rotarlas también ahí.
 4. **Reconstruir en otro VPS:** `ship.sh` desde este repo (imagen + compose), recrear el `.env` desde el gestor de secretos y publicar `qr.caddy`.
 
-## Backups
+## Base de datos local y backups
 
-- **Base de datos:** vive en Neon. `backup-db.sh` hace un `pg_dump` diario comprimido en `/opt/atajolab/backups/atajolab-qr` (14 días; verifica que el volcado esté completo). Cron sugerido: `40 3 * * * /opt/atajolab/apps/atajolab-qr/backup-db.sh >> /opt/atajolab/apps/atajolab-qr/logs/backup.log 2>&1`. La copia queda en el mismo disco del VPS: conviene copiarla fuera (rclone, como Presupuestos) para que sobreviva a perder el servidor.
-- **Secretos:** el `.env` no está en el repo ni en la imagen; guardar una copia en el gestor de contraseñas. `ORDER_ACCESS_SECRET` no se rota.
+La base de QR migra de Neon al Postgres del VPS (`atajolab-qr-db`, Postgres 18, red `internal`, volumen `atajolab-qr-pgdata`, credenciales en `.db.env` modo 600). Mientras `DATABASE_URL` apunte a Neon, `db` queda levantado sin uso.
+
+- **Traspaso:** `./migrate-from-neon.sh` en el VPS. Vuelca Neon (solo lectura) a `/opt/atajolab/backups/atajolab-qr/neon-final-*.sql.gz`, restaura en la base local (que debe estar vacía), compara el conteo de filas de cada tabla y recién entonces cambia `DATABASE_URL` y recrea la app. Neon no se borra: su URL queda como `NEON_DATABASE_URL` y el `.env` anterior como `.env.pre-migracion-*`. `SKIP_SWITCH=1` ensaya sin cambiar la app.
+- **Neon con cuota agotada rechaza hasta `pg_dump`** (`exceeded the quota`): hay que subir de plan o esperar el nuevo ciclo, hacer el traspaso y recién después bajar.
+- **Backup diario:** `backup-db.sh` (cron 03:40, 14 días, verifica que el volcado esté completo; usa la base local o Neon según `DATABASE_URL`). `cron.sh watch` avisa si no hay copia de menos de 26 h. Fuera del VPS: `pull-backup.sh` corre en tu PC.
+- **Secretos:** el `.env` y `.db.env` no están en el repo ni en la imagen; guardar una copia en el gestor de contraseñas. `ORDER_ACCESS_SECRET` no se rota.
 - **Código:** GitHub; la imagen se reconstruye con `ship.sh`.
 
-## Monitoreo y espacio
+## Monitoreo, alertas y reinicios
 
-Hoy: healthcheck de Docker, `cron.sh watch` y los logs. No hay alertas externas: conviene un monitor de uptime sobre `https://qr.atajolab.com.ar/api/health` (503 si falla la base) y definir `ALERT_WEBHOOK_URL`. El VPS no tiene swap y quedan ~2 GB de RAM libres: conviene 2 GB de swap. Las imágenes viejas ocupan espacio (`docker image prune` de las `atajolab-qr:*` anteriores a las dos últimas).
+- **Externo:** `.github/workflows/uptime.yml` prueba cada 5 min las 8 aplicaciones desde GitHub (3 intentos); si una cae abre un issue `uptime` (correo de GitHub) y lo cierra al volver.
+- **En el VPS:** `cron.sh watch` (cada 5 min). Si el contenedor está `unhealthy` porque la **base** no responde, solo avisa (reiniciar no arregla nada); si está colgado por otra causa lo reinicia, como máximo 3 veces por hora. También avisa si hay un alias duplicado en `agendia-edge` o falta el backup. Los avisos van a `ALERT_WEBHOOK_URL` (variable de la app) si está definida, una vez por hora por clave.
+- **Aliases:** el nombre del servicio de Compose es alias de red en `agendia-edge`. Cada app debe llamar a su servicio como su contenedor (`atajolab-qr`, no `app`/`web`), y Caddy apunta siempre al nombre del contenedor.
+- **Swap:** `sudo bash add-swap.sh` (2 GB, `swappiness=10`).
