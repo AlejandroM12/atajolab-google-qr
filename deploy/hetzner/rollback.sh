@@ -18,7 +18,7 @@ case "${1:-}" in
     "${SSH[@]}" "crontab -l 2>/dev/null | grep -v 'atajolab-qr/cron.sh' | crontab - ; echo 'tareas del VPS apagadas'"
     cat <<MSG
 >> Para devolver el tráfico a Render (efecto en ~5 min, TTL Auto):
-   Cloudflare > atajolab.dev > DNS: borrá el registro  qr  A  167.233.65.236
+   Cloudflare > atajolab.com.ar > DNS: borrá el registro  qr  A  167.233.65.236
    y creá                           qr  CNAME  atajolab-google-qr.onrender.com  (solo DNS)
    Render sigue desplegado y con sus variables; despertará con el primer pedido (plan Free).
    Después, en el VPS:  docker stop atajolab-qr   (para que no atienda webhooks ni correos duplicados)

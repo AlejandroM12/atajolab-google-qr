@@ -8,7 +8,7 @@ import { recoveryAcknowledgement, requestRecovery, type RecoveryCandidate, type 
 
 const apiKey = `re_${"a".repeat(8)}_${"b".repeat(24)}`;
 const from = "pedidos@comercio.test";
-const namedFrom = "AtajoLab <pedidos@mail.atajolab.dev>";
+const namedFrom = "AtajoLab <pedidos@atajolab.com.ar>";
 const buyer = "cliente@example.com";
 const origin = "http://localhost:3001";
 const now = new Date("2026-10-27T18:00:00.000Z");
@@ -91,7 +91,7 @@ function memory(orders: RecoveryCandidate[]) {
   });
   assert.deepEqual(
     readResendConfig({ NODE_ENV: "production", RESEND_API_KEY: apiKey, EMAIL_FROM: ` ${namedFrom} ` }),
-    { apiKey, from: "AtajoLab <pedidos@mail.atajolab.dev>" },
+    { apiKey, from: "AtajoLab <pedidos@atajolab.com.ar>" },
   );
   assert.equal(
     readResendConfig({ NODE_ENV: "production", RESEND_API_KEY: apiKey, EMAIL_FROM: "AtajoLab <no-es-correo>" }),
@@ -162,7 +162,7 @@ function memory(orders: RecoveryCandidate[]) {
     assert.equal(named.calls.some((call) => call.url.includes("/domains")), false);
     const namedPost = named.calls.find((call) => call.url.endsWith("/emails"));
     assert.equal(namedPost?.method, "POST");
-    assert.equal((namedPost?.body as { from: string }).from, "AtajoLab <pedidos@mail.atajolab.dev>");
+    assert.equal((namedPost?.body as { from: string }).from, "AtajoLab <pedidos@atajolab.com.ar>");
     assert.equal(namedBox.links.size, 1);
 
     const rejected = fakeResend({
@@ -170,7 +170,7 @@ function memory(orders: RecoveryCandidate[]) {
       emailBody: { name: "validation_error", message: "domain is not verified" },
     });
     const blocked = createResendSender(
-      { apiKey, from: "AtajoLab <pedidos@mail.atajolab.dev>" },
+      { apiKey, from: "AtajoLab <pedidos@atajolab.com.ar>" },
       rejected.fetchImpl,
     );
     const pendingBox = memory([{ publicId: "paid-a", status: "PAID", buyerEmail: buyer, label: "Panadería Sur" }]);

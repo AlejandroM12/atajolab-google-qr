@@ -38,12 +38,12 @@ Ya cargados: titular, correo y horario de atención, jurisdicción, conservació
 | Variable | Valor |
 | --- | --- |
 | `NODE_ENV` | no hace falta: `next build` y `next start` usan `production` |
-| `APP_URL` | `https://qr.atajolab.dev` (también se usa en el build para canonical/sitemap) |
+| `APP_URL` | `https://qr.atajolab.com.ar` (también se usa en el build para canonical/sitemap) |
 | `DATABASE_URL` | Neon, conexión directa, `sslmode=require` |
 | `MERCADOPAGO_ENV` | `production` |
 | `MERCADOPAGO_ACCESS_TOKEN` | `APP_USR-…` de la pestaña Producción |
 | `MERCADOPAGO_WEBHOOK_SECRET` | clave secreta de notificaciones de la misma aplicación |
-| `MERCADOPAGO_NOTIFICATION_URL` | `https://qr.atajolab.dev/api/payments/mercadopago` |
+| `MERCADOPAGO_NOTIFICATION_URL` | `https://qr.atajolab.com.ar/api/payments/mercadopago` |
 | `EMAIL_PROVIDER` / `RESEND_API_KEY` / `EMAIL_FROM` | `resend` / `re_…` / remitente de dominio verificado |
 | `ORDER_ACCESS_SECRET` | ≥32 caracteres aleatorios (obligatorio también para los mails de pedidos v7) |
 | `MAIL_DISPATCH_SECRET` | ≥16 caracteres (cron de mails + health de operador) |
@@ -68,7 +68,7 @@ Ya cargados: titular, correo y horario de atención, jurisdicción, conservació
 **Verificar el rate limit**: con el servicio desplegado, desde Wi-Fi y desde datos móviles:
 
 ```bash
-curl -s https://qr.atajolab.dev/api/health -H "Authorization: Bearer $MAIL_DISPATCH_SECRET"
+curl -s https://qr.atajolab.com.ar/api/health -H "Authorization: Bearer $MAIL_DISPATCH_SECRET"
 ```
 
 Tienen que cumplirse las dos pruebas:
@@ -87,19 +87,19 @@ Si la prueba 1 falla con `HOPS=1` (misma clave en las dos redes), probá `HOPS=2
 ### Mercado Pago
 
 1. Aplicación de Argentina, pestaña **Producción**: access token `APP_USR-…` y clave secreta de Webhooks.
-2. Webhooks → URL `https://qr.atajolab.dev/api/payments/mercadopago`, evento **Pagos**.
+2. Webhooks → URL `https://qr.atajolab.com.ar/api/payments/mercadopago`, evento **Pagos**.
 3. La cuenta vendedora tiene que tener email visible en `/users/me` (el servidor lo exige para abrir el cobro). `GET /api/health` de operador muestra `paymentsCredentialShape`.
 4. Hacé **una compra real controlada** (F2) con otra persona/tarjeta. Es el único modo de confirmar la acreditación con un comprador real: los tests cubren comprador invitado y perfil privado, pero no la API real de producción.
 
 ### Resend
 
-1. Dominio de envío verificado en Resend (registros SPF y DKIM en el DNS de `mail.atajolab.dev`; conservá los que ya existen).
-2. `EMAIL_PROVIDER=resend`, `RESEND_API_KEY=re_…` (permiso de envío), `EMAIL_FROM=AtajoLab <pedidos@mail.atajolab.dev>` (no `@resend.dev`).
+1. Dominio de envío verificado en Resend (registros SPF y DKIM en el DNS de `atajolab.com.ar`; conservá los que ya existen).
+2. `EMAIL_PROVIDER=resend`, `RESEND_API_KEY=re_…` (permiso de envío), `EMAIL_FROM=AtajoLab <pedidos@atajolab.com.ar>` (no `@resend.dev`).
 3. La casilla de `supportEmail` en `lib/legal.ts` tiene que existir y leerse: recibe las solicitudes de arrepentimiento.
 
 ## 4. Checklist operativo de lanzamiento
 
-En los comandos, `APP=https://qr.atajolab.dev` y `OPS=<valor de MAIL_DISPATCH_SECRET>`. Ningún comando de esta lista borra datos.
+En los comandos, `APP=https://qr.atajolab.com.ar` y `OPS=<valor de MAIL_DISPATCH_SECRET>`. Ningún comando de esta lista borra datos.
 
 **A. Antes de integrar (local)**
 

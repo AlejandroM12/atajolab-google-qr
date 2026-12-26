@@ -134,9 +134,9 @@ pnpm start
 
 `next start` lee `PORT`. No uses `deploy/atajolab-google-qr.service`: esa unidad es para un VPS y escucha solo en `127.0.0.1`.
 
-Cargá las variables en el panel de Render, no en el repositorio. No copies el `.env` local: apunta a un túnel, a PostgreSQL de desarrollo y a una cuenta de prueba. `DATABASE_URL` es la conexión directa de Neon, con `sslmode=require`. `APP_URL` es `https://qr.atajolab.dev`, sin barra final. Usá `deploy/env.production.example` como checklist (sin valores reales).
+Cargá las variables en el panel de Render, no en el repositorio. No copies el `.env` local: apunta a un túnel, a PostgreSQL de desarrollo y a una cuenta de prueba. `DATABASE_URL` es la conexión directa de Neon, con `sslmode=require`. `APP_URL` es `https://qr.atajolab.com.ar`, sin barra final. Usá `deploy/env.production.example` como checklist (sin valores reales).
 
-Para cobrar de verdad, después de desplegar este código: `MERCADOPAGO_ENV=production`, el access token `APP_USR-` de la pestaña Producción de la aplicación de Argentina, y el secreto de webhook de esa misma aplicación. `MERCADOPAGO_NOTIFICATION_URL` es `https://qr.atajolab.dev/api/payments/mercadopago`. En Mercado Pago, la URL de notificaciones tiene que ser esa misma. No uses el túnel de desarrollo. Para el correo: `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` y `EMAIL_FROM`.
+Para cobrar de verdad, después de desplegar este código: `MERCADOPAGO_ENV=production`, el access token `APP_USR-` de la pestaña Producción de la aplicación de Argentina, y el secreto de webhook de esa misma aplicación. `MERCADOPAGO_NOTIFICATION_URL` es `https://qr.atajolab.com.ar/api/payments/mercadopago`. En Mercado Pago, la URL de notificaciones tiene que ser esa misma. No uses el túnel de desarrollo. Para el correo: `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` y `EMAIL_FROM`.
 
 **Migraciones:** Neon debió partir con las tres migraciones históricas de pedidos. Studio v8 agrega cuatro más (`studio_assets`, `rate_limit_buckets`, `studio_order_attempts`, `mail_notifications`). Tras un backup, el comando pre-deploy es:
 
@@ -156,4 +156,4 @@ No asumas que la base ya está al día: verificá `_prisma_migrations` antes de 
 
 Si el token de producción se carga mientras sigue desplegado el código anterior, o mientras `MERCADOPAGO_ENV` sigue en `test`, el cobro puede abrirse sin poder acreditarse, o quedar cerrado. Primero el código, después las credenciales.
 
-El plan Free tiene 0,1 CPU y 512 MB, se suspende tras 15 minutos sin tráfico y tarda cerca de un minuto en volver. Eso afecta webhooks y crons: validalo antes de tráfico comercial Studio. El dominio propio entra en el plan Hobby, con TLS. El registro de `qr.atajolab.dev` es un CNAME al host de Render. Conservá los registros de correo de `mail.atajolab.dev`.
+El plan Free tiene 0,1 CPU y 512 MB, se suspende tras 15 minutos sin tráfico y tarda cerca de un minuto en volver. Eso afecta webhooks y crons: validalo antes de tráfico comercial Studio. El dominio propio entra en el plan Hobby, con TLS. El registro de `qr.atajolab.com.ar` es un CNAME al host de Render. Conservá los registros de correo de `atajolab.com.ar`.

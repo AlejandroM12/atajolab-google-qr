@@ -8,7 +8,7 @@ import { getInspiration, type InspirationId } from "@/lib/studio/inspiration";
 import { inspirationPreviewSize, inspirationPreviewUrl } from "@/lib/studio/inspiration-preview-url";
 
 /** Where the demo QR leads: AtajoLab itself, so scanning it lets people try the product. */
-const REVIEW_DEMO_URL = "https://qr.atajolab.dev/empezar";
+const REVIEW_DEMO_URL = "https://qr.atajolab.com.ar/empezar";
 
 /** Two real examples, fanned out behind the review card. Classes place each one. */
 const SHOWCASE: { id: InspirationId; className: string }[] = [

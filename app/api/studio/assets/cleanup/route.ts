@@ -9,7 +9,7 @@ import { logError } from "@/lib/log";
  * Deletes expired TEMPORARY Studio assets (+ stale rate-limit buckets).
  *
  * Production scheduling (Render Cron example):
- *   Hourly POST https://qr.atajolab.dev/api/studio/assets/cleanup
+ *   Hourly POST https://qr.atajolab.com.ar/api/studio/assets/cleanup
  *   Header: Authorization: Bearer $STUDIO_CLEANUP_SECRET
  *
  * Uses a Postgres advisory lock so overlapping cron ticks do not double-run.
