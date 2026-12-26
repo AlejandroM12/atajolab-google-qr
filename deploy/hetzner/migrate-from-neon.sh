@@ -5,6 +5,8 @@
 # Garantías: no escribe nada en Neon; no restaura sobre una base local con tablas; solo cambia la app si el conteo de
 # filas de CADA tabla coincide; deja el volcado final de Neon en el directorio de backups y el .env anterior como .env.pre-migracion.
 # Neon NO se elimina: queda su URL en .env como NEON_DATABASE_URL (respaldo en frío y para revertir).
+#   ./migrate-from-neon.sh --auto     para cron: sale en silencio si Neon sigue rechazando conexiones (cuota) o si la app ya usa la
+#                                     base local; al terminar el traspaso verificado se quita a sí mismo del crontab.
 # Variables para ensayar contra otros contenedores: DB_CONTAINER, DB_USER, DB_NAME, SOURCE_URL, DUMP_NETWORK.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -22,6 +24,16 @@ from information_schema.tables where table_schema = 'public' and table_type = 'B
 SQL
 }
 die() { echo "!! $*" >&2; exit 1; }
+
+if [ "${1:-}" = "--auto" ]; then
+  uninstall() { crontab -l 2>/dev/null | grep -v 'migrate-from-neon.sh --auto' | crontab - || true; }
+  cur=$(envget DATABASE_URL)
+  case "$cur" in *"@db:"*) uninstall; exit 0;; esac
+  export PROBE="$(envget NEON_DATABASE_URL)"; [ -n "$PROBE" ] || PROBE="$cur"
+  docker run --rm --network host -e PROBE postgres:18-alpine sh -c 'psql "$PROBE" -Atc "select 1"' >/dev/null 2>&1 || exit 0
+  echo "$(date -u +%FT%TZ) Neon responde: iniciando traspaso"
+  trap '[ $? = 0 ] && uninstall' EXIT
+fi
 
 # 1) Base local lista (y vacía)
 if [ ! -f .db.env ]; then
