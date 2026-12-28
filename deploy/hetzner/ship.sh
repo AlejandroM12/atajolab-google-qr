@@ -21,7 +21,7 @@ scp -i "$KEY" -q deploy/hetzner/docker-compose.yml deploy/hetzner/cron.sh "$HOST
 
 echo ">> levantar (anterior: $("${SSH[@]}" "cat $DIR/.current 2>/dev/null || echo ninguna"))"
 PREV=$("${SSH[@]}" "cat $DIR/.current 2>/dev/null || true")
-"${SSH[@]}" "cd $DIR && TAG=$TAG docker compose up -d --no-build app"
+"${SSH[@]}" "cd $DIR && TAG=$TAG docker compose up -d --no-build atajolab-qr"
 for i in $(seq 1 24); do
   st=$("${SSH[@]}" "docker inspect -f '{{.State.Health.Status}}' atajolab-qr 2>/dev/null || echo starting")
   if [ "$st" = "healthy" ]; then
@@ -32,6 +32,6 @@ for i in $(seq 1 24); do
 done
 echo "!! no quedó healthy; logs:"; "${SSH[@]}" "docker logs --tail 60 atajolab-qr" || true
 if [ -n "$PREV" ]; then
-  echo ">> rollback a $PREV"; "${SSH[@]}" "cd $DIR && TAG=$PREV docker compose up -d --no-build app"
+  echo ">> rollback a $PREV"; "${SSH[@]}" "cd $DIR && TAG=$PREV docker compose up -d --no-build atajolab-qr"
 fi
 exit 1

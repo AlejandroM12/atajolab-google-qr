@@ -38,7 +38,7 @@ La aplicación queda en el puerto que muestre `pnpm dev`. Si el 3000 está ocupa
 
 | Variable | Uso |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL. En local apunta a `127.0.0.1:54329`. En producción: Neon directo + `sslmode=require`. |
+| `DATABASE_URL` | PostgreSQL. En local apunta a `127.0.0.1:54329`. En producción: Postgres local del VPS (`db:5432`). |
 | `APP_URL` | Origen público de esta aplicación, sin barra final. |
 | `MERCADOPAGO_ENV` | `test` para la pestaña Prueba. `production` para la pestaña Producción. Otro valor o un token que no coincida deja el cobro deshabilitado. |
 | `MERCADOPAGO_ACCESS_TOKEN` | Access token de la misma pestaña que `MERCADOPAGO_ENV`. Vacío en el ejemplo. |

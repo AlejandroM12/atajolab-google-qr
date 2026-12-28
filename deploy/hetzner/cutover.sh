@@ -26,7 +26,7 @@ env_mp=$("${SSH[@]}" "grep -E '^MERCADOPAGO_ENV=' $DIR/.env | head -1 | sed \"s/
 [ "$env_mp" = "production" ] || { echo "!! MERCADOPAGO_ENV='$env_mp': cargá las credenciales de PRODUCCIÓN (token, webhook secret y MERCADOPAGO_ENV=production) en $DIR/.env"; exit 1; }
 
 echo ">> 1. APP_URL y venta"
-"${SSH[@]}" "cd $DIR && sed -i \"s#^APP_URL=.*#APP_URL='https://qr.atajolab.com.ar'#; s#^STUDIO_SALES_CONFIRMED=.*#STUDIO_SALES_CONFIRMED='true'#\" .env && TAG=\$(cat .current) docker compose up -d --no-build --force-recreate app"
+"${SSH[@]}" "cd $DIR && sed -i \"s#^APP_URL=.*#APP_URL='https://qr.atajolab.com.ar'#; s#^STUDIO_SALES_CONFIRMED=.*#STUDIO_SALES_CONFIRMED='true'#\" .env && TAG=\$(cat .current) docker compose up -d --no-build --force-recreate atajolab-qr"
 for i in $(seq 1 24); do
   [ "$("${SSH[@]}" "docker inspect -f '{{.State.Health.Status}}' atajolab-qr")" = healthy ] && break
   sleep 5

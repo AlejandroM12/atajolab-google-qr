@@ -60,7 +60,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>Mercado Pago, para procesar el pago.</li>
           <li>Resend, para enviar los correos.</li>
-          <li>Render y Neon, para alojar el sitio y la base de datos.</li>
+          <li>Hetzner, para alojar el sitio y la base de datos.</li>
         </ul>
         <p>
           Algunos de estos proveedores pueden tener servidores fuera de Argentina. No vendemos tus datos ni los usamos

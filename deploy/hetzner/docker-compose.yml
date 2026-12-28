@@ -1,11 +1,13 @@
 # AtajoLab QR en el VPS de Hetzner. Mismo patrón que Presupuestos: una app por carpeta en
 # /opt/atajolab/apps/<app>, sin publicar puertos, detrás del Caddy de Agendia (red agendia-edge).
-# La base de datos sigue siendo la de Neon (DATABASE_URL en .env); no hay Postgres local.
+# Base de datos: Postgres local (servicio `db`, red interna, volumen atajolab-qr-pgdata; credenciales en .db.env).
+# DATABASE_URL en .env apunta a `db`. Migraciones: docker compose run --rm --no-deps atajolab-qr node node_modules/prisma/build/index.js migrate deploy
+# El servicio se llama igual que el contenedor: un alias genérico (`app`) en la red compartida agendia-edge pisaría al de otra app.
 # Uso: deploy/hetzner/ship.sh (construye, sube la imagen y levanta con rollback automático).
 name: atajolab-qr
 
 services:
-  app:
+  atajolab-qr:
     image: atajolab-qr:${TAG:-latest}
     container_name: atajolab-qr
     restart: unless-stopped
@@ -14,7 +16,7 @@ services:
       NODE_ENV: production
     expose:
       - "3000"
-    networks: [proxy]
+    networks: [proxy, internal]
     read_only: true
     tmpfs:
       - /tmp
@@ -33,7 +35,35 @@ services:
       start_period: 40s
       retries: 3
 
+  db:
+    image: postgres:18-alpine
+    container_name: atajolab-qr-db
+    restart: unless-stopped
+    env_file: .db.env # POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB (modo 600)
+    networks: [internal]
+    volumes:
+      - pgdata:/var/lib/postgresql
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=40"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 300m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+    name: atajolab-qr-pgdata
+
 networks:
+  internal:
+    internal: true
   proxy:
     external: true
     name: ${PROXY_NETWORK:-agendia-edge}

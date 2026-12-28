@@ -6,7 +6,7 @@ Producción corre en el VPS de AtajoLab (Hetzner CX23: 2 vCPU, 3,8 GB de RAM, 38
 Internet ─▶ agendia-caddy-1 (80/443, HTTPS automático)
               ├─ agendia / presupuestos (otros proyectos, sin cambios)
               └─ qr.atajolab.com.ar ─▶ atajolab-qr:3000  (esta app)
-                                      └─▶ Neon (PostgreSQL, sin migrar)
+                                      └─▶ atajolab-qr-db (PostgreSQL 18, red interna)
 ```
 
 ## Qué corre
@@ -15,7 +15,7 @@ Internet ─▶ agendia-caddy-1 (80/443, HTTPS automático)
 |---|---|
 | App Next.js (editor, API, webhooks, descargas) | contenedor `atajolab-qr` (imagen `atajolab-qr:<sha>`, construida con `Dockerfile`) |
 | Proxy y HTTPS | `agendia-caddy-1`; sitio en `/opt/atajolab/apps/agendia/deploy/sites/qr.caddy` |
-| Base de datos | **Neon** (la misma de siempre). No hay Postgres local ni migración de datos |
+| Base de datos | Postgres 18 local, contenedor `atajolab-qr-db` (volumen `atajolab-qr-pgdata`, red interna, credenciales en `.db.env`). Neon ya no se usa; arrancó de cero el 2026-12-28 porque Neon bloqueó la exportación por cuota |
 | Tareas programadas | `crontab` de `deploy`: `cron.sh dispatch` (cada 2 min), `cleanup` (cada hora), `watch` (cada 5) |
 | Workers | no hay: el correo y la limpieza son endpoints de la app disparados por el cron |
 
@@ -48,7 +48,7 @@ Si algún día el dominio pasa por el proxy de Cloudflare (nube naranja), Caddy 
 
 ## Rollback
 
-- **Versión mala de la app:** `deploy/hetzner/rollback.sh app` (imagen anterior, sin tocar DNS).
+- **Versión mala de la app:** `deploy/hetzner/rollback.sh` (imagen anterior, sin tocar DNS).
 - **Volver a Render:** `deploy/hetzner/rollback.sh render` apaga el cron del VPS; después, en Cloudflare, `qr A 167.233.65.236` → `qr CNAME atajolab-google-qr.onrender.com` (propaga en minutos) y `docker stop atajolab-qr` para que el VPS no atienda webhooks ni correos. Render sigue desplegado con sus variables y despierta con el primer pedido (plan Free).
 - La base de datos es la misma en ambos lados: no hay nada que revertir ni datos que reconciliar.
 
@@ -74,14 +74,14 @@ Para devolver el servicio a Render basta definir `RENDER_ACTIVE=true` en su ento
 
 ## Si Hetzner falla
 
-1. **Contenedor caído o colgado:** `restart: unless-stopped` más `cron.sh watch` (reinicia si queda `unhealthy`). A mano: `docker restart atajolab-qr`; versión mala: `rollback.sh app`.
+1. **Contenedor caído o colgado:** `restart: unless-stopped` más `cron.sh watch` (reinicia si queda `unhealthy`). A mano: `docker restart atajolab-qr`; versión mala: `rollback.sh`.
 2. **Caddy o el VPS caído:** `ssh deploy@167.233.65.236 'docker ps'`; todo está con `unless-stopped` y Docker habilitado al arranque, así que un reinicio del VPS levanta solo (hay un reinicio pendiente por kernel: conviene hacerlo en una ventana tranquila).
-3. **VPS perdido o inalcanzable por más de ~15 min:** servicio en Render: definir `RENDER_ACTIVE=true` en Render, esperar el redeploy, y cambiar el DNS `qr` a `CNAME atajolab-google-qr.onrender.com`. La base (Neon) es la misma, no hay nada que reconciliar. Mantener en Render las variables vigentes (credenciales de Mercado Pago, Resend, secretos): si se rotan en el VPS, rotarlas también ahí.
+3. **VPS perdido o inalcanzable por más de ~15 min:** servicio en Render: definir `RENDER_ACTIVE=true` en Render, esperar el redeploy, y cambiar el DNS `qr` a `CNAME atajolab-google-qr.onrender.com`. Render no comparte la base del VPS: necesita su propia `DATABASE_URL` (o restaurar un volcado de `backup-db.sh`). Mantener en Render las variables vigentes (credenciales de Mercado Pago, Resend, secretos): si se rotan en el VPS, rotarlas también ahí.
 4. **Reconstruir en otro VPS:** `ship.sh` desde este repo (imagen + compose), recrear el `.env` desde el gestor de secretos y publicar `qr.caddy`.
 
 ## Backups
 
-- **Base de datos:** vive en Neon. `backup-db.sh` hace un `pg_dump` diario comprimido en `/opt/atajolab/backups/atajolab-qr` (14 días; verifica que el volcado esté completo). Cron sugerido: `40 3 * * * /opt/atajolab/apps/atajolab-qr/backup-db.sh >> /opt/atajolab/apps/atajolab-qr/logs/backup.log 2>&1`. La copia queda en el mismo disco del VPS: conviene copiarla fuera (rclone, como Presupuestos) para que sobreviva a perder el servidor.
+- **Base de datos:** vive en el Postgres local del VPS. `backup-db.sh` hace un `pg_dump` diario comprimido en `/opt/atajolab/backups/atajolab-qr` (14 días; verifica que el volcado esté completo). Cron sugerido: `40 3 * * * /opt/atajolab/apps/atajolab-qr/backup-db.sh >> /opt/atajolab/apps/atajolab-qr/logs/backup.log 2>&1`. La copia queda en el mismo disco del VPS: conviene copiarla fuera (rclone, como Presupuestos) para que sobreviva a perder el servidor.
 - **Secretos:** el `.env` no está en el repo ni en la imagen; guardar una copia en el gestor de contraseñas. `ORDER_ACCESS_SECRET` no se rota.
 - **Código:** GitHub; la imagen se reconstruye con `ship.sh`.
 
